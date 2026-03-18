@@ -838,25 +838,31 @@ ServerList EthernetInterface::staticNameServers(ServerList value)
         writeConfigurationFile();
         manager.reloadConfigs();
 
-        // Audit log for DNS server change
+        // Prepare DNS servers string for audit log
+        std::string dnsServers;
         if (value.empty())
         {
-            sd_journal_send("MESSAGE=Audit: DNS servers cleared for interface [%s]",
-                            interfaceName().c_str(),
-                            "PRIORITY=%i", 5,
-                            "REDFISH_MESSAGE_ID=OpenBMC.1.0.ResourceModified",
-                            "REDFISH_MESSAGE_ARGS=%s,DNS,admin", interfaceName().c_str(),
-                            NULL);
+            dnsServers = "None";
         }
         else
         {
-            sd_journal_send("MESSAGE=Audit: DNS servers updated for interface [%s]",
-                            interfaceName().c_str(),
-                            "PRIORITY=%i", 5,
-                            "REDFISH_MESSAGE_ID=OpenBMC.1.0.ResourceModified",
-                            "REDFISH_MESSAGE_ARGS=%s,DNS,admin", interfaceName().c_str(),
-                            NULL);
+            for (size_t i = 0; i < value.size(); i++)
+            {
+                dnsServers += value[i];
+                if (i < value.size() - 1)
+                {
+                    dnsServers += ", ";
+                }
+            }
         }
+
+        // Audit log for DNS server change
+        sd_journal_send("MESSAGE=Audit: DNS servers updated for interface [%s] to [%s]",
+                        interfaceName().c_str(), dnsServers.c_str(),
+                        "PRIORITY=%i", 5,
+                        "REDFISH_MESSAGE_ID=OpenBMC.1.0.ResourceModified",
+                        "REDFISH_MESSAGE_ARGS=%s,DNS,admin", interfaceName().c_str(),
+                        NULL);
     }
     catch (const InternalFailure& e)
     {
