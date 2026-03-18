@@ -314,12 +314,13 @@ ObjectPath EthernetInterface::ip(IP::Protocol protType, std::string ipaddress,
     writeConfigurationFile();
     manager.reloadConfigs();
 
-    // Audit log for IP address change
-    sd_journal_send("MESSAGE=Audit: IP address for [Interface] changed to [IP] by admin",
-                   "PRIORITY=5",
-                   "REDFISH_MESSAGE_ID=OpenBMC.1.0.NetworkConfigChanged",
-                   "REDFISH_MESSAGE_ARGS=%s,%s,%s", interfaceName().c_str(), ipaddress.c_str(), "admin",
-                   NULL);
+    // Audit log for IP address creation
+    sd_journal_send("MESSAGE=Audit: IP address [%s/%d] added to interface [%s]",
+                    ipaddress.c_str(), prefixLength, interfaceName().c_str(),
+                    "PRIORITY=%i", 5,
+                    "REDFISH_MESSAGE_ID=OpenBMC.1.0.NetworkConfigChanged",
+                    "REDFISH_MESSAGE_ARGS=%s,%s,admin", interfaceName().c_str(), ipaddress.c_str(),
+                    NULL);
 
     return objectPath;
 }
@@ -838,20 +839,12 @@ ServerList EthernetInterface::staticNameServers(ServerList value)
         manager.reloadConfigs();
 
         // Audit log for DNS server change
-        std::string dnsServers;
-        for (size_t i = 0; i < value.size(); i++)
-        {
-            dnsServers += value[i];
-            if (i < value.size() - 1)
-            {
-                dnsServers += ", ";
-            }
-        }
-        sd_journal_send("MESSAGE=Audit: DNS servers for [Interface] changed to [Servers] by admin",
-                       "PRIORITY=5",
-                       "REDFISH_MESSAGE_ID=OpenBMC.1.0.NetworkConfigChanged",
-                       "REDFISH_MESSAGE_ARGS=%s,%s,%s", interfaceName().c_str(), dnsServers.c_str(), "admin",
-                       NULL);
+        sd_journal_send("MESSAGE=Audit: DNS servers updated for interface [%s]",
+                        interfaceName().c_str(),
+                        "PRIORITY=%i", 5,
+                        "REDFISH_MESSAGE_ID=OpenBMC.1.0.ResourceModified",
+                        "REDFISH_MESSAGE_ARGS=%s,DNS,admin", interfaceName().c_str(),
+                        NULL);
     }
     catch (const InternalFailure& e)
     {

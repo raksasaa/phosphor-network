@@ -8,6 +8,7 @@
 #include <phosphor-logging/elog-errors.hpp>
 #include <phosphor-logging/log.hpp>
 #include <xyz/openbmc_project/Common/error.hpp>
+#include <systemd/sd-journal.h>
 namespace phosphor
 {
 namespace network
@@ -67,6 +68,13 @@ void IPAddress::delete_()
     }
 
     parent.deleteObject(address());
+
+    // Audit log for IP address deletion
+    sd_journal_send("MESSAGE=Audit: Network resource removed on [%s]",
+                    parent.interfaceName().c_str(),
+                    "PRIORITY=%i", 5,
+                    "REDFISH_MESSAGE_ID=OpenBMC.1.0.ResourceRemoved",
+                    NULL);
 }
 
 } // namespace network

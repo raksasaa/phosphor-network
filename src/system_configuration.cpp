@@ -126,11 +126,12 @@ std::string SystemConfiguration::defaultGateway(std::string gateway)
     manager.reloadConfigs();
 
     // Audit log for system default gateway change
-    sd_journal_send("MESSAGE=Audit: System default gateway changed to [Gateway] by admin",
-                   "PRIORITY=5",
-                   "REDFISH_MESSAGE_ID=OpenBMC.1.0.NetworkConfigChanged",
-                   "REDFISH_MESSAGE_ARGS=%s,%s", gateway.c_str(), "admin",
-                   NULL);
+    sd_journal_send("MESSAGE=Audit: Default Gateway changed to [%s]",
+                    gateway.c_str(),
+                    "PRIORITY=%i", 5,
+                    "REDFISH_MESSAGE_ID=OpenBMC.1.0.ResourceModified",
+                    "REDFISH_MESSAGE_ARGS=System,Gateway,admin",
+                    NULL);
 
     return gw;
 }

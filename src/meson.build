@@ -60,6 +60,7 @@ networkd_deps = [
   sdbusplus_dep,
   dependency('sdeventplus', fallback: ['sdeventplus', 'sdeventplus_dep']),
   dependency('stdplus', fallback: ['stdplus', 'stdplus_dep']),
+  dependency('libsystemd'),
 ]
 
 conf_header = configure_file(
