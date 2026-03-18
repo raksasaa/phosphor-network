@@ -7,6 +7,7 @@
 #include <phosphor-logging/elog-errors.hpp>
 #include <phosphor-logging/log.hpp>
 #include <xyz/openbmc_project/Common/error.hpp>
+#include <systemd/sd-journal.h>
 
 namespace phosphor
 {
@@ -124,6 +125,13 @@ std::string SystemConfiguration::defaultGateway(std::string gateway)
     manager.writeToConfigurationFile();
     manager.reloadConfigs();
 
+    // Audit log for system default gateway change
+    sd_journal_send("MESSAGE=Audit: System default gateway changed to [Gateway] by admin",
+                   "PRIORITY=5",
+                   "REDFISH_MESSAGE_ID=OpenBMC.1.0.NetworkConfigChanged",
+                   "REDFISH_MESSAGE_ARGS=%s,%s", gateway.c_str(), "admin",
+                   NULL);
+
     return gw;
 }
 
@@ -147,6 +155,13 @@ std::string SystemConfiguration::defaultGateway6(std::string gateway)
 
     manager.writeToConfigurationFile();
     manager.reloadConfigs();
+
+    // Audit log for system default gateway6 change
+    sd_journal_send("MESSAGE=Audit: System default gateway6 changed to [Gateway] by admin",
+                   "PRIORITY=5",
+                   "REDFISH_MESSAGE_ID=OpenBMC.1.0.NetworkConfigChanged",
+                   "REDFISH_MESSAGE_ARGS=%s,%s", gateway.c_str(), "admin",
+                   NULL);
 
     return gw;
 }

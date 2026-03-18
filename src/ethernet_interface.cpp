@@ -17,6 +17,7 @@
 #include <sys/ioctl.h>
 #include <sys/socket.h>
 #include <unistd.h>
+#include <systemd/sd-journal.h>
 
 #include <algorithm>
 #include <filesystem>
@@ -312,6 +313,13 @@ ObjectPath EthernetInterface::ip(IP::Protocol protType, std::string ipaddress,
 
     writeConfigurationFile();
     manager.reloadConfigs();
+
+    // Audit log for IP address change
+    sd_journal_send("MESSAGE=Audit: IP address for [Interface] changed to [IP] by admin",
+                   "PRIORITY=5",
+                   "REDFISH_MESSAGE_ID=OpenBMC.1.0.NetworkConfigChanged",
+                   "REDFISH_MESSAGE_ARGS=%s,%s,%s", interfaceName().c_str(), ipaddress.c_str(), "admin",
+                   NULL);
 
     return objectPath;
 }
@@ -828,6 +836,22 @@ ServerList EthernetInterface::staticNameServers(ServerList value)
 
         writeConfigurationFile();
         manager.reloadConfigs();
+
+        // Audit log for DNS server change
+        std::string dnsServers;
+        for (size_t i = 0; i < value.size(); i++)
+        {
+            dnsServers += value[i];
+            if (i < value.size() - 1)
+            {
+                dnsServers += ", ";
+            }
+        }
+        sd_journal_send("MESSAGE=Audit: DNS servers for [Interface] changed to [Servers] by admin",
+                       "PRIORITY=5",
+                       "REDFISH_MESSAGE_ID=OpenBMC.1.0.NetworkConfigChanged",
+                       "REDFISH_MESSAGE_ARGS=%s,%s,%s", interfaceName().c_str(), dnsServers.c_str(), "admin",
+                       NULL);
     }
     catch (const InternalFailure& e)
     {
@@ -1295,6 +1319,13 @@ std::string EthernetInterface::defaultGateway(std::string gateway)
     writeConfigurationFile();
     manager.reloadConfigs();
 
+    // Audit log for default gateway change
+    sd_journal_send("MESSAGE=Audit: Default gateway for [Interface] changed to [Gateway] by admin",
+                   "PRIORITY=5",
+                   "REDFISH_MESSAGE_ID=OpenBMC.1.0.NetworkConfigChanged",
+                   "REDFISH_MESSAGE_ARGS=%s,%s,%s", interfaceName().c_str(), gateway.c_str(), "admin",
+                   NULL);
+
     return gw;
 }
 
@@ -1317,6 +1348,13 @@ std::string EthernetInterface::defaultGateway6(std::string gateway)
 
     writeConfigurationFile();
     manager.reloadConfigs();
+
+    // Audit log for default gateway change
+    sd_journal_send("MESSAGE=Audit: Default gateway6 for [Interface] changed to [Gateway] by admin",
+                   "PRIORITY=5",
+                   "REDFISH_MESSAGE_ID=OpenBMC.1.0.NetworkConfigChanged",
+                   "REDFISH_MESSAGE_ARGS=%s,%s,%s", interfaceName().c_str(), gateway.c_str(), "admin",
+                   NULL);
 
     return gw;
 }
