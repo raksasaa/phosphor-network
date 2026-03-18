@@ -839,12 +839,24 @@ ServerList EthernetInterface::staticNameServers(ServerList value)
         manager.reloadConfigs();
 
         // Audit log for DNS server change
-        sd_journal_send("MESSAGE=Audit: DNS servers updated for interface [%s]",
-                        interfaceName().c_str(),
-                        "PRIORITY=%i", 5,
-                        "REDFISH_MESSAGE_ID=OpenBMC.1.0.ResourceModified",
-                        "REDFISH_MESSAGE_ARGS=%s,DNS,admin", interfaceName().c_str(),
-                        NULL);
+        if (value.empty())
+        {
+            sd_journal_send("MESSAGE=Audit: DNS servers cleared for interface [%s]",
+                            interfaceName().c_str(),
+                            "PRIORITY=%i", 5,
+                            "REDFISH_MESSAGE_ID=OpenBMC.1.0.ResourceModified",
+                            "REDFISH_MESSAGE_ARGS=%s,DNS,admin", interfaceName().c_str(),
+                            NULL);
+        }
+        else
+        {
+            sd_journal_send("MESSAGE=Audit: DNS servers updated for interface [%s]",
+                            interfaceName().c_str(),
+                            "PRIORITY=%i", 5,
+                            "REDFISH_MESSAGE_ID=OpenBMC.1.0.ResourceModified",
+                            "REDFISH_MESSAGE_ARGS=%s,DNS,admin", interfaceName().c_str(),
+                            NULL);
+        }
     }
     catch (const InternalFailure& e)
     {
